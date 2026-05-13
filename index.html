@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venture Economics Simulator</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --blue: #1d4ed8;
+      --blue-soft: #dbeafe;
+      --green: #166534;
+      --green-soft: #dcfce7;
+      --amber: #92400e;
+      --amber-soft: #fef3c7;
+      --red: #991b1b;
+      --red-soft: #fee2e2;
+      --slate-soft: #f8fafc;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: white;
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #bfdbfe;
+    }
+
+    h1 {
+      margin: 8px 0 10px;
+      font-size: 34px;
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #e2e8f0;
+      max-width: 800px;
+    }
+
+    .hero-box {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 20px;
+      padding: 18px;
+      backdrop-filter: blur(10px);
+      align-self: end;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .grid-outputs {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font: inherit;
+      color: var(--text);
+      background: white;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: 3px solid #bfdbfe;
+      border-color: #60a5fa;
+    }
+
+    .info-box {
+      background: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .pill-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 12px;
+    }
+
+    .mini-card {
+      background: white;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .mini-card ul, .hero-box ul, .tips ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+
+    .metrics {
+      display: grid;
+      gap: 12px;
+    }
+
+    .metric {
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      opacity: 0.8;
+    }
+
+    .metric-value {
+      margin-top: 8px;
+      font-size: 30px;
+      font-weight: 700;
+    }
+
+    .tone-blue { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .tone-green { background: var(--green-soft); color: var(--green); border-color: #bbf7d0; }
+    .tone-amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+    .tone-red { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
+    .tone-slate { background: var(--slate-soft); color: #0f172a; border-color: #e2e8f0; }
+
+    .warning {
+      background: var(--slate-soft);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 520px;
+      overflow: auto;
+      font-family: Inter, Arial, sans-serif;
+      font-size: 14px;
+      color: #334155;
+    }
+
+    .slide {
+      background: var(--slate-soft);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .slide-kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .repo-map {
+      background: #020617;
+      color: #86efac;
+      border-radius: 14px;
+      padding: 16px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    @media (max-width: 980px) {
+      .hero, .layout, .grid-outputs, .grid-2, .pill-grid {
+        grid-template-columns: 1fr;
+      }
+      h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Hult AI Workspace</div>
+        <h1>Venture Economics Simulator</h1>
+        <p>
+          A GitHub-ready entrepreneurship simulation that helps students move from problem-solution fit
+          to business model logic, unit economics, a written assignment draft, and a 5-slide pitch deck.
+        </p>
+      </div>
+      <div class="hero-box">
+        <strong>Assignment outputs supported</strong>
+        <ul>
+          <li>Written document covering 4 sections</li>
+          <li>5-slide deck: Problem -> Customer -> Solution -> Business Model -> Ask</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="layout">
+      <main class="stack">
+        <section class="card">
+          <h2>1. Venture setup</h2>
+          <p class="subtitle">Define the startup idea in plain language before looking at the numbers.</p>
+
+          <div class="grid-2">
+            <label>
+              <span class="label">Venture name</span>
+              <input id="ventureName" value="StudySprint" />
+            </label>
+            <label>
+              <span class="label">Business model</span>
+              <select id="modelKey"></select>
+            </label>
+          </div>
+
+          <label>
+            <span class="label">Customer</span>
+            <textarea id="customer">University students under deadline pressure</textarea>
+          </label>
+          <label>
+            <span class="label">Problem</span>
+            <textarea id="problem">Students struggle to get fast, affordable, trustworthy help when they are stuck before exams and deadlines.</textarea>
+          </label>
+          <label>
+            <span class="label">Solution</span>
+            <textarea id="solution">A platform that matches students with vetted peer tutors for quick academic support sessions.</textarea>
+          </label>
+          <label>
+            <span class="label">Value proposition</span>
+            <textarea id="valueProp">We help students get timely, affordable support so they can make progress faster and reduce stress.</textarea>
+          </label>
+          <label>
+            <span class="label">Ask</span>
+            <input id="ask" value="A pilot with one university and access to 100 initial users." />
+          </label>
+        </section>
+
+        <section class="card">
+          <h2>2. Model assumptions</h2>
+          <p class="subtitle">Use a preset and then edit the assumptions to suit the venture.</p>
+
+          <div class="info-box">
+            <h3 id="presetLabel"></h3>
+            <div id="presetDescription"></div>
+            <div class="pill-grid">
+              <div class="mini-card">
+                <h3>Typical fixed costs</h3>
+                <ul id="fixedExamples"></ul>
+              </div>
+              <div class="mini-card">
+                <h3>Typical variable costs</h3>
+                <ul id="variableExamples"></ul>
+              </div>
+            </div>
+            <div class="mini-card" style="margin-top:12px;">
+              <strong>Pricing logic:</strong> <span id="pricingLogic"></span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <label>
+              <span class="label">Price per customer / transaction</span>
+              <input id="price" type="number" step="0.01" min="0" />
+            </label>
+            <label>
+              <span class="label">Variable cost per customer / transaction</span>
+              <input id="variableCost" type="number" step="0.01" min="0" />
+            </label>
+            <label>
+              <span class="label">Fixed costs per period</span>
+              <input id="fixedCost" type="number" step="1" min="0" />
+            </label>
+            <label>
+              <span class="label">Expected customers / transactions</span>
+              <input id="customerCount" type="number" step="1" min="0" />
+            </label>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>3. Reflection prompts</h2>
+          <p class="subtitle">Support the personal reflection section without making it generic.</p>
+
+          <div class="grid-2">
+            <label>
+              <span class="label">Trait developed most</span>
+              <select id="traitDeveloped"></select>
+            </label>
+            <label>
+              <span class="label">Biggest gap still</span>
+              <select id="traitGap"></select>
+            </label>
+          </div>
+
+          <div class="info-box" style="background:#f8fafc;border-color:#e2e8f0;">
+            <h3>Reflection coaching</h3>
+            <ul>
+              <li>Be specific about what changed in your thinking during the module.</li>
+              <li>Depth matters more than positivity.</li>
+              <li>Explain what your gap looks like in practice and how you would close it.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>4. Assignment outputs</h2>
+          <p class="subtitle">Use these draft outputs as a starting point for the written document and deck.</p>
+
+          <div class="grid-outputs">
+            <div class="mini-card" style="border:1px solid #e2e8f0;">
+              <h3>Written document draft</h3>
+              <pre id="writtenDoc"></pre>
+            </div>
+            <div id="deckSlides"></div>
+          </div>
+
+          <div class="button-row">
+            <button class="btn-primary" id="copyDocBtn">Copy written draft</button>
+            <button class="btn-secondary" id="copyDeckBtn">Copy deck outline</button>
+          </div>
+        </section>
+      </main>
+
+      <aside class="stack">
+        <section class="card">
+          <h2>Unit economics snapshot</h2>
+          <p class="subtitle">A simple early-stage model for credibility, not precision.</p>
+          <div class="metrics" id="metrics"></div>
+        </section>
+
+        <section class="card">
+          <h2>Interpretation</h2>
+          <p class="subtitle">Use these comments to improve the logic of the business model.</p>
+          <div id="warnings"></div>
+        </section>
+
+        <section class="card tips">
+          <h2>What to say in class</h2>
+          <p class="subtitle">A quick speaking guide for the 3-minute deck.</p>
+          <ul>
+            <li>Open with the pain, not with product features.</li>
+            <li>Name one specific customer, not a broad market.</li>
+            <li>Explain the solution in one or two clean sentences.</li>
+            <li>In the business model slide, say what you charge and what it costs to serve one customer.</li>
+            <li>End with a concrete ask that matches your current stage.</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Repo-style feature map</h2>
+          <p class="subtitle">How this simulation can sit inside a GitHub project.</p>
+          <div class="repo-map">venture-economics-simulator/
+├── index.html
+├── README.md
+└── assets/
+    └── optional-screenshot.png</div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const MODEL_PRESETS = {
+      saas: {
+        label: "Subscription SaaS",
+        description: "Recurring monthly fee for software access.",
+        price: 19,
+        variableCost: 3,
+        fixedCost: 1200,
+        customerCount: 100,
+        pricingLogic: "Charge a monthly subscription based on value delivered, time saved, or workflow importance.",
+        fixedExamples: ["Hosting", "Software tools", "Marketing", "Basic product development"],
+        variableExamples: ["Cloud usage", "Support time", "Payment fees", "Onboarding"]
+      },
+      marketplace: {
+        label: "Marketplace / Commission",
+        description: "Take a percentage or fee on each transaction.",
+        price: 5,
+        variableCost: 1.5,
+        fixedCost: 900,
+        customerCount: 250,
+        pricingLogic: "Earn a commission per transaction based on average order value and take rate.",
+        fixedExamples: ["Platform upkeep", "Admin", "Marketing", "Trust and safety setup"],
+        variableExamples: ["Payment fees", "Support", "Refund handling", "Seller onboarding"]
+      },
+      ecommerce: {
+        label: "E-commerce Product",
+        description: "Sell a physical or digital product directly.",
+        price: 35,
+        variableCost: 18,
+        fixedCost: 1500,
+        customerCount: 120,
+        pricingLogic: "Set price above direct cost with enough margin to cover marketing and overhead.",
+        fixedExamples: ["Store setup", "Branding", "Marketing assets", "Admin tools"],
+        variableExamples: ["Production", "Packaging", "Shipping", "Payment processing"]
+      },
+      service: {
+        label: "Service Business",
+        description: "Charge per session, project, or retainer.",
+        price: 80,
+        variableCost: 30,
+        fixedCost: 700,
+        customerCount: 40,
+        pricingLogic: "Price based on time, expertise, urgency, and customer willingness to pay.",
+        fixedExamples: ["Website", "Scheduling tools", "Admin", "Insurance"],
+        variableExamples: ["Delivery time", "Materials", "Travel", "Support follow-up"]
+      },
+      education: {
+        label: "Education / Coaching",
+        description: "Charge for workshops, subscriptions, or 1:1 support.",
+        price: 60,
+        variableCost: 15,
+        fixedCost: 800,
+        customerCount: 60,
+        pricingLogic: "Price based on learning outcome, access level, and format.",
+        fixedExamples: ["Content creation", "Platform tools", "Marketing", "Admin"],
+        variableExamples: ["Facilitator time", "Materials", "Support", "Platform usage"]
+      }
+    };
+
+    const TRAITS = [
+      "Opportunity recognition",
+      "Resilience",
+      "Resourcefulness",
+      "Bias to action",
+      "Comfort with uncertainty"
+    ];
+
+    const els = {
+      ventureName: document.getElementById("ventureName"),
+      modelKey: document.getElementById("modelKey"),
+      customer: document.getElementById("customer"),
+      problem: document.getElementById("problem"),
+      solution: document.getElementById("solution"),
+      valueProp: document.getElementById("valueProp"),
+      ask: document.getElementById("ask"),
+      price: document.getElementById("price"),
+      variableCost: document.getElementById("variableCost"),
+      fixedCost: document.getElementById("fixedCost"),
+      customerCount: document.getElementById("customerCount"),
+      traitDeveloped: document.getElementById("traitDeveloped"),
+      traitGap: document.getElementById("traitGap"),
+      presetLabel: document.getElementById("presetLabel"),
+      presetDescription: document.getElementById("presetDescription"),
+      fixedExamples: document.getElementById("fixedExamples"),
+      variableExamples: document.getElementById("variableExamples"),
+      pricingLogic: document.getElementById("pricingLogic"),
+      metrics: document.getElementById("metrics"),
+      warnings: document.getElementById("warnings"),
+      writtenDoc: document.getElementById("writtenDoc"),
+      deckSlides: document.getElementById("deckSlides"),
+      copyDocBtn: document.getElementById("copyDocBtn"),
+      copyDeckBtn: document.getElementById("copyDeckBtn")
+    };
+
+    function populateSelect(select, options, useLabel = false) {
+      select.innerHTML = "";
+      options.forEach((option) => {
+        const el = document.createElement("option");
+        if (useLabel) {
+          el.value = option.value;
+          el.textContent = option.label;
+        } else {
+          el.value = option;
+          el.textContent = option;
+        }
+        select.appendChild(el);
+      });
+    }
+
+    populateSelect(
+      els.modelKey,
+      Object.entries(MODEL_PRESETS).map(([value, model]) => ({ value, label: model.label })),
+      true
+    );
+    populateSelect(els.traitDeveloped, TRAITS);
+    populateSelect(els.traitGap, TRAITS);
+
+    els.modelKey.value = "saas";
+    els.traitDeveloped.value = TRAITS[0];
+    els.traitGap.value = TRAITS[4];
+
+    function currency(n) {
+      if (!Number.isFinite(n)) return "$0";
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: n % 1 === 0 ? 0 : 2
+      }).format(n);
+    }
+
+    function compactNumber(n) {
+      if (!Number.isFinite(n)) return "0";
+      return new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(n);
+    }
+
+    function toneForProfit(v) {
+      if (v > 0) return "tone-green";
+      if (v === 0) return "tone-amber";
+      return "tone-red";
+    }
+
+    function toneForMargin(v) {
+      if (v >= 0.6) return "tone-green";
+      if (v >= 0.3) return "tone-amber";
+      return "tone-red";
+    }
+
+    function metricCard(label, value, tone) {
+      return `<div class="metric ${tone}"><div class="metric-label">${label}</div><div class="metric-value">${value}</div></div>`;
+    }
+
+    function applyPreset(key) {
+      const p = MODEL_PRESETS[key];
+      els.price.value = p.price;
+      els.variableCost.value = p.variableCost;
+      els.fixedCost.value = p.fixedCost;
+      els.customerCount.value = p.customerCount;
+      renderPreset(key);
+      renderAll();
+    }
+
+    function renderPreset(key) {
+      const p = MODEL_PRESETS[key];
+      els.presetLabel.textContent = p.label;
+      els.presetDescription.textContent = p.description;
+      els.pricingLogic.textContent = p.pricingLogic;
+      els.fixedExamples.innerHTML = p.fixedExamples.map(item => `<li>${item}</li>`).join("");
+      els.variableExamples.innerHTML = p.variableExamples.map(item => `<li>${item}</li>`).join("");
+    }
+
+    function getState() {
+      return {
+        ventureName: els.ventureName.value.trim() || "Untitled Venture",
+        modelKey: els.modelKey.value,
+        customer: els.customer.value.trim(),
+        problem: els.problem.value.trim(),
+        solution: els.solution.value.trim(),
+        valueProp: els.valueProp.value.trim(),
+        ask: els.ask.value.trim(),
+        price: Number(els.price.value) || 0,
+        variableCost: Number(els.variableCost.value) || 0,
+        fixedCost: Number(els.fixedCost.value) || 0,
+        customerCount: Number(els.customerCount.value) || 0,
+        traitDeveloped: els.traitDeveloped.value,
+        traitGap: els.traitGap.value
+      };
+    }
+
+    function calculateMetrics(state) {
+      const revenue = state.price * state.customerCount;
+      const totalVariableCost = state.variableCost * state.customerCount;
+      const contributionPerUnit = state.price - state.variableCost;
+      const contributionMargin = state.price > 0 ? contributionPerUnit / state.price : 0;
+      const profit = revenue - totalVariableCost - state.fixedCost;
+      const breakEvenCustomers = contributionPerUnit > 0 ? Math.ceil(state.fixedCost / contributionPerUnit) : null;
+      return { revenue, totalVariableCost, contributionPerUnit, contributionMargin, profit, breakEvenCustomers };
+    }
+
+    function buildWarnings(state, metrics) {
+      const items = [];
+      if (state.price <= state.variableCost) {
+        items.push("Your price is less than or equal to your variable cost. This means you lose money on each customer served.");
+      }
+      if (metrics.contributionMargin < 0.3 && state.price > state.variableCost) {
+        items.push("Your contribution margin is quite thin. Consider increasing price, reducing delivery cost, or changing the model.");
+      }
+      if (metrics.breakEvenCustomers && metrics.breakEvenCustomers > state.customerCount * 2 && state.customerCount > 0) {
+        items.push("Your break-even customer count is much higher than your current estimate. Your growth assumptions may need strengthening.");
+      }
+      if (state.fixedCost > metrics.revenue && state.customerCount > 0) {
+        items.push("Fixed costs are high relative to current revenue. This can still be normal early on, but you should justify why.");
+      }
+      if (items.length === 0) {
+        items.push("Your draft economics are directionally plausible for an early-stage student pitch.");
+      }
+      return items;
+    }
+
+    function buildWrittenDoc(state, preset, metrics) {
+      return `# ${state.ventureName}\n\n## 1. Problem & Customer\nThe customer for ${state.ventureName} is ${state.customer}. The specific problem they face is: ${state.problem} This matters because the pain is strong enough to affect the customer's time, stress, convenience, cost, or performance. A sharper way to describe the opportunity is that this customer has a recurring unmet need and current alternatives are either too slow, too expensive, too inconvenient, or too unreliable.\n\n## 2. Solution & Value Proposition\n${state.ventureName} offers ${state.solution} The core value proposition is: ${state.valueProp} In simple terms, the so what is that the customer gets a clearer, faster, cheaper, or more effective outcome than they do today. The venture creates value by reducing friction and improving the customer's experience in a way that is easy to understand and easy to explain.\n\n## 3. Business Model\nThe venture uses a ${preset.label.toLowerCase()} business model. The basic pricing logic is: ${preset.pricingLogic} At the moment, a reasonable draft assumption is a price of ${currency(state.price)} per customer or transaction, with a variable cost of ${currency(state.variableCost)} to serve one customer. This gives a contribution of ${currency(metrics.contributionPerUnit)} per customer. If the venture serves ${compactNumber(state.customerCount)} customers in a period, projected revenue is ${currency(metrics.revenue)}, total variable cost is ${currency(metrics.totalVariableCost)}, and fixed costs are ${currency(state.fixedCost)}. That leads to an estimated profit of ${currency(metrics.profit)} before founder salary and tax.\n\nOne key unit economics insight is that the venture ${metrics.breakEvenCustomers ? `would need about ${compactNumber(metrics.breakEvenCustomers)} customers to break even at the current assumptions.` : "does not currently break even because the contribution per customer is not positive."} This matters because it shows whether the model is credible at small scale and what must improve first: price, cost, or demand volume.\n\n## 4. Personal Reflection\nThe entrepreneurial trait I developed most during the module was ${state.traitDeveloped.toLowerCase()}. Working through this venture idea forced me to move beyond a broad concept and become more specific about the customer, the problem, and how the business would actually work. I became better at making assumptions explicit and testing whether they made sense together rather than treating entrepreneurship as just creativity. I also became more aware that a strong idea is not enough on its own; it needs a convincing path to value creation and revenue.\n\nMy biggest gap is still ${state.traitGap.toLowerCase()}. I can generate ideas and explain the venture at a high level, but I still need to improve my confidence in making decisions when information is incomplete. Closing this gap would mean getting more comfortable with uncertainty, putting rough assumptions down earlier, and then improving them through feedback rather than waiting for perfect certainty. In practice, that would look like speaking to more potential users, testing pricing reactions, and refining the model based on evidence. Overall, the module helped me see entrepreneurship as a discipline of learning, iteration, and judgment rather than just inspiration.`;
+    }
+
+    function buildDeckSlides(state, preset, metrics) {
+      return [
+        {
+          title: "Problem",
+          bullets: [
+            state.problem,
+            "Pain is specific, recurring, and important enough that people want a better option.",
+            "Current alternatives are too slow, costly, inconvenient, or unreliable."
+          ]
+        },
+        {
+          title: "Customer",
+          bullets: [
+            state.customer,
+            "Focus on one clear user group rather than everyone.",
+            "Explain why this person feels the problem most strongly."
+          ]
+        },
+        {
+          title: "Solution",
+          bullets: [
+            state.solution,
+            state.valueProp,
+            "Describe how it works in simple language that can be spoken in under 30 seconds."
+          ]
+        },
+        {
+          title: "Business Model",
+          bullets: [
+            `${preset.label}: charge ${currency(state.price)} per customer/transaction.`,
+            `Variable cost to serve: ${currency(state.variableCost)}. Contribution per customer: ${currency(metrics.contributionPerUnit)}.`,
+            metrics.breakEvenCustomers ? `Break-even at about ${compactNumber(metrics.breakEvenCustomers)} customers.` : "Current assumptions do not break even yet."
+          ]
+        },
+        {
+          title: "Ask",
+          bullets: [
+            state.ask,
+            "Make the next step concrete and realistic.",
+            "Examples: pilot, partnership, mentor support, initial funding, or customer access."
+          ]
+        }
+      ];
+    }
+
+    function renderAll() {
+      const state = getState();
+      const preset = MODEL_PRESETS[state.modelKey];
+      const metrics = calculateMetrics(state);
+      const warnings = buildWarnings(state, metrics);
+      const writtenDoc = buildWrittenDoc(state, preset, metrics);
+      const slides = buildDeckSlides(state, preset, metrics);
+
+      els.metrics.innerHTML = [
+        metricCard("Revenue", currency(metrics.revenue), "tone-blue"),
+        metricCard("Total variable cost", currency(metrics.totalVariableCost), "tone-slate"),
+        metricCard("Contribution per customer", currency(metrics.contributionPerUnit), metrics.contributionPerUnit > 0 ? "tone-green" : "tone-red"),
+        metricCard("Contribution margin", `${Math.round(metrics.contributionMargin * 100)}%`, toneForMargin(metrics.contributionMargin)),
+        metricCard("Fixed cost", currency(state.fixedCost), "tone-slate"),
+        metricCard("Profit before founder salary", currency(metrics.profit), toneForProfit(metrics.profit)),
+        metricCard("Break-even customers", metrics.breakEvenCustomers ? compactNumber(metrics.breakEvenCustomers) : "Not viable yet", metrics.breakEvenCustomers ? "tone-amber" : "tone-red")
+      ].join("");
+
+      els.warnings.innerHTML = warnings.map(item => `<div class="warning">${item}</div>`).join("");
+      els.writtenDoc.textContent = writtenDoc;
+      els.deckSlides.innerHTML = slides.map((slide, i) => `
+        <div class="slide">
+          <div class="slide-kicker">Slide ${i + 1}</div>
+          <h3>${slide.title}</h3>
+          <ul>${slide.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+        </div>
+      `).join("");
+    }
+
+    async function copyText(text, button, defaultLabel) {
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = "Copied";
+        setTimeout(() => button.textContent = defaultLabel, 1200);
+      } catch (err) {
+        button.textContent = "Copy failed";
+        setTimeout(() => button.textContent = defaultLabel, 1200);
+      }
+    }
+
+    els.copyDocBtn.addEventListener("click", () => {
+      copyText(els.writtenDoc.textContent, els.copyDocBtn, "Copy written draft");
+    });
+
+    els.copyDeckBtn.addEventListener("click", () => {
+      const deckText = Array.from(document.querySelectorAll("#deckSlides .slide")).map((slide) => slide.innerText).join("\n\n");
+      copyText(deckText, els.copyDeckBtn, "Copy deck outline");
+    });
+
+    [
+      els.ventureName, els.customer, els.problem, els.solution, els.valueProp, els.ask,
+      els.price, els.variableCost, els.fixedCost, els.customerCount,
+      els.traitDeveloped, els.traitGap
+    ].forEach((el) => {
+      el.addEventListener("input", renderAll);
+      el.addEventListener("change", renderAll);
+    });
+
+    els.modelKey.addEventListener("change", (e) => {
+      applyPreset(e.target.value);
+    });
+
+    renderPreset("saas");
+    applyPreset("saas");
+  </script>
+</body>
+</html>
